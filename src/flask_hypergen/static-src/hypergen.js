@@ -533,6 +533,15 @@ const getCookie = function(name) {
     return cookieValue;
 }
 
+const getCsrfToken = function() {
+  const cookieToken = getCookie('csrftoken')
+  if (cookieToken !== null) {
+    return cookieToken
+  }
+  const meta = document.querySelector('meta[name="csrf-token"]')
+  return meta ? meta.getAttribute('content') : null
+}
+
 function addParams(url, params) {
   const ret = []
   for (let d in params)
@@ -613,7 +622,7 @@ const post = function(url, formData, onSuccess, onError, params, headers, {timeo
   xhr.open('POST', url)
   xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
   xhr.setRequestHeader('X-Pathname', parent.window.location.pathname);
-  xhr.setRequestHeader('X-CSRFToken', getCookie('csrftoken'));
+  xhr.setRequestHeader('X-CSRFToken', getCsrfToken());
   if (!!headers) {
     for (let k in headers) {
       console.log("Setting custom header", k, "to", headers[k])
